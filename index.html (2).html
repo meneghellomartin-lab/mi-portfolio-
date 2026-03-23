@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luis — Automatización & Comunicación</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --paper: #f4f1eb;
+    --accent: #c8452e;
+    --muted: #8a8377;
+    --light: #e8e4dc;
+    --glass: rgba(244, 241, 235, 0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    padding: 1.2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(14px);
+    background: var(--glass);
+    border-bottom: 1px solid var(--light);
+    transition: transform 0.4s ease;
+  }
+
+  nav .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  nav .logo span { color: var(--accent); }
+
+  nav ul {
+    display: flex;
+    list-style: none;
+    gap: 2.5rem;
+  }
+
+  nav ul a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    position: relative;
+  }
+
+  nav ul a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 1.5px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+
+  nav ul a:hover { color: var(--ink); }
+  nav ul a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+  }
+
+  .hero-tag {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 3rem;
+    display: flex;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 2rem;
+    border-radius: 100px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.35s ease;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(200, 69, 46, 0.25);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--light);
+  }
+
+  .btn-outline:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .hero-decoration {
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--accent), transparent 70%);
+    opacity: 0.08;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: var(--accent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  /* ── SECTION COMMON ── */
+  section {
+    padding: 6rem 3rem;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 500px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── SERVICES ── */
+  .services {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 24px;
+    margin: 0 1.5rem;
+    padding: 5rem 3rem;
+  }
+
+  .services .section-label { color: var(--accent); }
+  .services .section-desc { color: rgba(244, 241, 235, 0.5); }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .service-card {
+    background: rgba(244, 241, 235, 0.04);
+    border: 1px solid rgba(244, 241, 235, 0.08);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-card:hover {
+    background: rgba(244, 241, 235, 0.07);
+    transform: translateY(-4px);
+    border-color: rgba(244, 241, 235, 0.15);
+  }
+
+  .service-number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 3rem;
+    color: rgba(200, 69, 46, 0.2);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .service-card h3 {
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  .service-card p {
+    font-size: 0.9rem;
+    color: rgba(244, 241, 235, 0.5);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .service-tag {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+    background: rgba(200, 69, 46, 0.12);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+
+  /* ── ABOUT ── */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .stat {
+    padding: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+  }
+
+  .stat-number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2.5rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    font-weight: 400;
+  }
+
+  .about-visual {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .about-shape {
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--light), var(--paper));
+    border: 1px solid var(--light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  .about-shape-inner {
+    font-family: 'Instrument Serif', serif;
+    font-size: 7rem;
+    color: var(--accent);
+    opacity: 0.15;
+    line-height: 1;
+  }
+
+  .orbit {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    border: 1px dashed var(--light);
+    animation: spin 30s linear infinite;
+  }
+
+  .orbit-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* ── STACK ── */
+  .stack-section {
+    text-align: center;
+  }
+
+  .stack-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .stack-item {
+    padding: 1rem 2rem;
+    background: white;
+    border-radius: 100px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border: 1px solid var(--light);
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .stack-item:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(200, 69, 46, 0.1);
+  }
+
+  /* ── CONTACT / CTA ── */
+  .cta-section {
+    text-align: center;
+    padding: 8rem 3rem;
+  }
+
+  .cta-section .section-title {
+    max-width: 600px;
+    margin: 0 auto 1rem;
+  }
+
+  .cta-section .section-desc {
+    max-width: 450px;
+    margin: 0 auto;
+  }
+
+  .cta-buttons {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--light);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  footer a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  footer a:hover { color: var(--accent); }
+
+  .footer-links { display: flex; gap: 1.5rem; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%   { left: -100%; }
+    50%  { left: 100%; }
+    100% { left: 100%; }
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    nav ul { gap: 1.2rem; }
+    nav ul a { font-size: 0.75rem; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .services { margin: 0 0.75rem; padding: 3.5rem 1.5rem; }
+    .about { grid-template-columns: 1fr; gap: 2rem; }
+    .about-visual { display: none; }
+    .hero-decoration { display: none; }
+    .scroll-indicator { display: none; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Luis<span>.</span></a>
+  <ul>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#sobre-mi">Sobre mí</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">Automatización · Comunicación · Resultados</div>
+  <h1>Automatizo la <em>comunicación</em> de tu negocio</h1>
+  <p class="hero-sub">Diseño flujos inteligentes en WhatsApp, email y seguimientos que trabajan por ti las 24 horas. Menos tareas manuales, más conversiones.</p>
+  <div class="hero-cta">
+    <a href="#contacto" class="btn btn-primary">Hablemos →</a>
+    <a href="#servicios" class="btn btn-outline">Ver servicios</a>
+  </div>
+  <div class="hero-decoration"></div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    Scroll para explorar
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="servicios">
+  <div class="reveal">
+    <div class="section-label">Servicios</div>
+    <div class="section-title">Soluciones que escalan tu operación</div>
+    <p class="section-desc">Cada automatización se diseña a medida, con foco en seguridad, escalabilidad y velocidad de implementación.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-number">01</div>
+      <h3>Automatización WhatsApp</h3>
+      <p>Flujos de respuesta automática, seguimiento de leads y notificaciones inteligentes que mantienen la conversación activa.</p>
+      <div class="service-tags">
+        <span class="service-tag">WhatsApp API</span>
+        <span class="service-tag">n8n</span>
+        <span class="service-tag">Chatbots</span>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-number">02</div>
+      <h3>Email & Follow-ups</h3>
+      <p>Secuencias automatizadas de email marketing, onboarding de clientes y recordatorios que no dejan que ningún lead se enfríe.</p>
+      <div class="service-tags">
+        <span class="service-tag">Secuencias</span>
+        <span class="service-tag">Triggers</span>
+        <span class="service-tag">CRM</span>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-number">03</div>
+      <h3>Integración de Sistemas</h3>
+      <p>Conecto tus herramientas existentes para que los datos fluyan sin intervención manual. CRM, calendarios, facturación y más.</p>
+      <div class="service-tags">
+        <span class="service-tag">APIs</span>
+        <span class="service-tag">Webhooks</span>
+        <span class="service-tag">Make/Zapier</span>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-number">04</div>
+      <h3>Consultoría en Automatización</h3>
+      <p>Analizo tu operación, identifico cuellos de botella y diseño un roadmap de automatización con prioridades claras.</p>
+      <div class="service-tags">
+        <span class="service-tag">Auditoría</span>
+        <span class="service-tag">Roadmap</span>
+        <span class="service-tag">ROI</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="sobre-mi">
+  <div class="reveal">
+    <div class="section-label">Sobre mí</div>
+    <div class="section-title">Construyo puentes entre tecnología y operaciones</div>
+    <p class="section-desc">Dirijo una agencia de servicios enfocada en automatización de comunicación con clientes. Mi enfoque combina herramientas como n8n, Claude y Make para crear soluciones que realmente resuelven problemas operativos.</p>
+    <div class="about-stats">
+      <div class="stat">
+        <div class="stat-number">n8n</div>
+        <div class="stat-label">Plataforma principal</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Flujos activos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">IA</div>
+        <div class="stat-label">Integrada en flujos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">↑ ROI</div>
+        <div class="stat-label">Foco en resultados</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-visual reveal">
+    <div class="orbit"><div class="orbit-dot"></div></div>
+    <div class="about-shape">
+      <div class="about-shape-inner">L</div>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="stack-section" id="stack">
+  <div class="reveal">
+    <div class="section-label">Stack tecnológico</div>
+    <div class="section-title">Herramientas que uso</div>
+  </div>
+  <div class="stack-grid reveal">
+    <div class="stack-item">n8n</div>
+    <div class="stack-item">Claude / AI</div>
+    <div class="stack-item">Make</div>
+    <div class="stack-item">Zapier</div>
+    <div class="stack-item">WhatsApp API</div>
+    <div class="stack-item">Google Workspace</div>
+    <div class="stack-item">Webhooks</div>
+    <div class="stack-item">REST APIs</div>
+    <div class="stack-item">CRM</div>
+    <div class="stack-item">Claude Code</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contacto">
+  <div class="reveal">
+    <div class="section-label">¿Listo?</div>
+    <div class="section-title">Automaticemos tu próximo flujo de comunicación</div>
+    <p class="section-desc">Cuéntame qué proceso te quita más tiempo y diseñamos una solución juntos.</p>
+    <div class="cta-buttons">
+      <a href="mailto:tu@email.com" class="btn btn-primary">Escríbeme →</a>
+      <a href="https://wa.me/56XXXXXXXXX" class="btn btn-outline" target="_blank">WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 Luis. Todos los derechos reservados.</span>
+  <div class="footer-links">
+    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="mailto:tu@email.com">Email</a>
+  </div>
+</footer>
+
+<script>
+  // Intersection Observer for reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
